@@ -114,6 +114,20 @@ Reset
 Queue 200 '{"items":[{"id":"t1"},{"id":"t2"}]}'
 Assert (@(Get-A1ActionTemplate -ProfileName test).Count -eq 2) 'a list with only items is unwrapped'
 
+# Every switch the helpers pass to a generated command must exist on it.
+foreach ($f in Get-ChildItem (Join-Path $PSScriptRoot '../Action1Toolkit/Public/Extras.ps1'), (Join-Path $PSScriptRoot 'Test-Live.ps1')) {
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$null)
+    foreach ($call in $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.CommandAst] }, $true)) {
+        $name = $call.GetCommandName()
+        if ($name -notlike '*-A1*') { continue }
+        $target = Get-Command $name -ErrorAction SilentlyContinue
+        if (-not $target) { continue }
+        foreach ($p in $call.CommandElements | Where-Object { $_ -is [System.Management.Automation.Language.CommandParameterAst] }) {
+            Assert ($target.Parameters.ContainsKey($p.ParameterName)) "$($f.Name): $name has no -$($p.ParameterName)"
+        }
+    }
+}
+
 # 4. Extras
 function Page($Json) { Queue 200 ('{"items":' + $Json + ',"next_page":""}') }
 Reset

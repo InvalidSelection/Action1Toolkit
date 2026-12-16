@@ -21,7 +21,7 @@ Set-A1Debug -Off
 function Find-A1Organization {
     <# .SYNOPSIS Find organizations by name (wildcards allowed). #>
     param([Parameter(Mandatory, Position = 0)][string]$Name, [string]$ProfileName)
-    Get-A1Organization -ProfileName $ProfileName -All 3>$null | Where-Object { $_.name -like $Name }
+    Get-A1Organization -ProfileName $ProfileName 3>$null | Where-Object { $_.name -like $Name }
 }
 
 function Get-A1ScopeArgument {
@@ -59,14 +59,14 @@ function Select-A1Property {
 function Export-A1Organization {
     <# .SYNOPSIS Save the organizations to a JSON file. #>
     param([Parameter(Mandatory)][string]$Path, [string]$ProfileName)
-    Save-A1Json -Items @(Get-A1Organization -ProfileName $ProfileName -All) -Path $Path
+    Save-A1Json -Items @(Get-A1Organization -ProfileName $ProfileName) -Path $Path
 }
 
 function Import-A1Organization {
     <# .SYNOPSIS Create organizations from an export. Names that already exist are skipped. #>
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
     param([Parameter(Mandatory)][string]$Path, [string]$ProfileName)
-    $existing = @(Get-A1Organization -ProfileName $ProfileName -All | ForEach-Object { $_.name })
+    $existing = @(Get-A1Organization -ProfileName $ProfileName | ForEach-Object { $_.name })
     foreach ($item in Read-A1Json $Path) {
         if ($existing -contains $item.name) { Write-Verbose "Skipping existing organization $($item.name)"; continue }
         if ($PSCmdlet.ShouldProcess($item.name, 'Create organization')) {
