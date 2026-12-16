@@ -7,6 +7,7 @@ if ($PSVersionTable.PSVersion.Major -lt 6) {
 $script:Tokens = @{}
 $script:OrgCache = @{}
 $script:CurrentProfile = $null
+$script:Http = $null
 $script:Regions = @{
     NorthAmerica  = 'https://app.action1.com/api/3.0'
     NorthAmerica2 = 'https://app.na-2.action1.com/api/3.0'
