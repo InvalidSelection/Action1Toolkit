@@ -136,7 +136,7 @@ Get-A1Vulnerability|GET|/vulnerabilities/{orgId}/{cveId}
 Get-A1VulnerabilityEndpoint|GET|/vulnerabilities/{orgId}/{cveId}/endpoints|product_names,from,limit,sortby,filter||a
 Get-A1CveDescription|GET|/CVE-descriptions/{cveId}
 Get-A1Remediation|GET|/vulnerabilities/{orgId}/{cveId}/remediations|filter,sortby,from,limit
-New-A1Remediation|POST|/vulnerabilities/{orgId}/{cveId}/remediations||comment
+New-A1Remediation|POST|/vulnerabilities/{orgId}/{cveId}/remediations||comment,product_name
 Set-A1Remediation|PATCH|/vulnerabilities/{orgId}/{cveId}/remediations/{remediationId}||comment
 Remove-A1Remediation|DELETE|/vulnerabilities/{orgId}/{cveId}/remediations/{remediationId}|||h
 Get-A1AuditEvent|GET|/audit/events|event,timefrom,timeto,from,limit,sortby,filter,from_id

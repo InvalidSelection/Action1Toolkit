@@ -38,9 +38,15 @@ Invoke-A1Api -Path /organizations
 
 Lists return one page unless `-All` is given. Changes support `-WhatIf` and `-Confirm`; destructive ones prompt by default. Requests with complex payloads take `-Body`; see the [API documentation](https://app.action1.com/apidocs/) for shapes.
 
+## Backup, cleanup and helpers
+
+`Export-A1*` / `Import-A1*` save and restore organizations, users and endpoint groups. `Remove-A1DuplicateEndpoint` and `Remove-A1DisconnectedEndpoint` tidy up (preview with `-WhatIf`). `Export-A1VulnerabilityEndpoint` writes a CSV. `Set-A1Debug` logs requests without headers or bodies.
+
 ## Tests
 
 `pwsh -File tests/Test-Offline.ps1` needs no tenant or network.
+
+`tests/Enter-TestCredential.cmd` prompts for a credential, then `tests/Test-Live.ps1` checks the real API (read-only unless given `-TestOrganizationId`).
 
 ## Commands
 

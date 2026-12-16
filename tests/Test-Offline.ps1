@@ -104,6 +104,44 @@ $null = Publish-A1PackageFile -ProfileName test -OrganizationId all -PackageId p
 $s = @(Log)
 Assert ($s.Count -eq 3 -and $s[1].Headers['Content-Range'] -eq "bytes 0-$(6MB-1)/$(11MB)" -and $s[2].Headers['Content-Range'] -eq "bytes $(6MB)-$(11MB-1)/$(11MB)") 'chunked upload'
 
+# 4. Extras
+function Page($Json) { Queue 200 ('{"items":' + $Json + ',"next_page":""}') }
+Reset
+Page '[{"id":"new","serial":"S1","status":"Connected","last_seen":"2026-12-01_10-00-00","name":"a"},{"id":"old","serial":"S1","status":"Disconnected","last_seen":"2026-01-01_10-00-00","name":"a"},{"id":"x","serial":"","status":"Disconnected","last_seen":"2026-01-01_10-00-00","name":"b"},{"id":"y","serial":"","status":"Disconnected","last_seen":"2026-01-02_10-00-00","name":"c"}]'
+Remove-A1DuplicateEndpoint -ProfileName test -Confirm:$false
+$d = @(Log | Where-Object Method -eq 'DELETE')
+Assert ($d.Count -eq 1 -and $d[0].Uri.AbsolutePath -like '*/old') 'duplicate cleanup deletes only the older record'
+Reset
+Page '[{"id":"recent","status":"Disconnected","last_seen":"2999-01-01_10-00-00","name":"r"},{"id":"stale","status":"Disconnected","last_seen":"2020-01-01_10-00-00","name":"s"},{"id":"up","status":"Connected","last_seen":"2020-01-01_10-00-00","name":"u"}]'
+Remove-A1DisconnectedEndpoint -ProfileName test -Days 30 -Confirm:$false
+$d = @(Log | Where-Object Method -eq 'DELETE')
+Assert ($d.Count -eq 1 -and $d[0].Uri.AbsolutePath -like '*/stale') 'disconnected cleanup respects status and age'
+Reset
+$json = Join-Path $env:ACTION1TOOLKIT_HOME 'g.json'
+Page '[{"id":"g1","name":"Servers","include_filter":[{"field_name":"OS","mode":"include"}]}]'
+$null = Export-A1EndpointGroup -ProfileName test -Path $json
+Reset; Page '[]'
+Import-A1EndpointGroup -ProfileName test -Path $json -Confirm:$false | Out-Null
+$post = @(Log | Where-Object Method -eq 'POST')
+Assert ($post.Count -eq 1 -and $post[0].Body -match '"include_filter":\s*\[') 'group export and import'
+Reset; Page '[]'
+Import-A1EndpointGroup -ProfileName test -Path $json -WhatIf
+Assert (@(Log | Where-Object Method -ne 'GET').Count -eq 0) 'import WhatIf sends no changes'
+Reset
+Add-A1EndpointGroupMember -ProfileName test -GroupId g -EndpointId e1 -Confirm:$false | Out-Null
+Assert (@(Log)[0].Body -match '^\s*\[' -and @(Log)[0].Body -match '"endpoint_id":\s*"e1"') 'add group member body'
+Reset
+$csv = Join-Path $env:ACTION1TOOLKIT_HOME 'v.csv'
+Page '[{"name":"=cmd","id":"1"}]'
+$null = Export-A1VulnerabilityEndpoint -ProfileName test -CveId CVE-1 -Path $csv
+Assert ((Get-Content $csv -Raw) -match "'=cmd") 'CSV formula values are neutralised'
+Reset
+Set-A1CustomAttribute -ProfileName test -EndpointId e -Name Dept -Value IT -Confirm:$false | Out-Null
+Assert (@(Log)[0].Body -match 'custom:Dept') 'custom attribute'
+$log = Join-Path $env:ACTION1TOOLKIT_HOME 'd.log'
+Set-A1Debug -Path $log; $null = Get-A1Me -ProfileName test; Set-A1Debug -Off
+Assert ((Get-Content $log -Raw) -match 'GET https://.*/me -> 200' -and (Get-Content $log -Raw) -notmatch 'Bearer') 'debug log'
+
 Remove-Item -Recurse -Force $env:ACTION1TOOLKIT_HOME
 Remove-Item Env:ACTION1TOOLKIT_HOME
 "$script:passes passed, $script:failures failed"

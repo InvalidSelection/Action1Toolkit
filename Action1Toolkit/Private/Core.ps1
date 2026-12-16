@@ -88,6 +88,12 @@ function ConvertTo-A1QueryString {
     $pairs -join '&'
 }
 
+function Write-A1Debug {
+    # Method, address and status only: never headers or bodies.
+    param([string]$Message)
+    if ($script:DebugLog) { Add-Content -LiteralPath $script:DebugLog -Value "$(Get-Date -Format o) $Message" }
+}
+
 function Send-A1Request {
     # Authenticated request with token refresh and rate-limit handling.
     param($Config, [string]$Method, [string]$Path, [System.Collections.IDictionary]$QueryValues, $Body, [byte[]]$ContentBytes, [hashtable]$Headers)
@@ -119,6 +125,7 @@ function Send-A1Request {
         }
         break
     }
+    Write-A1Debug "$Method $uri -> $($response.StatusCode)"
     if ($response.StatusCode -ge 400) {
         $detail = [Text.Encoding]::UTF8.GetString($response.Bytes)
         throw "Action1 API $Method $Path failed: HTTP $($response.StatusCode). $detail"

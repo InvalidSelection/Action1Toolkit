@@ -441,6 +441,7 @@ Body properties can be passed as parameters or through -Body.
         [Parameter(ValueFromPipelineByPropertyName)][string]$OrganizationId,
         [Parameter(Mandatory, ValueFromPipelineByPropertyName, Position=0)][Alias('id')][string]$CveId,
         [object]$Comment,
+        [object]$ProductName,
         [object]$Body,
         [hashtable]$Query,
         [string]$ProfileName
@@ -449,6 +450,7 @@ Body properties can be passed as parameters or through -Body.
         $path = '/vulnerabilities/{orgId}/{cveId}/remediations'
         $fields = @{}
         if ($PSBoundParameters.ContainsKey('Comment')) { $fields['comment'] = $Comment }
+        if ($PSBoundParameters.ContainsKey('ProductName')) { $fields['product_name'] = $ProductName }
         $payload = Merge-A1Body -Body $Body -Fields $fields
         Invoke-A1Operation -Method POST -Path $path -PathValues @{ cveId = $CveId } -QueryValues @{} -ExtraQuery $Query -ProfileName $ProfileName -OrganizationId $OrganizationId -Body $payload -Cmdlet $PSCmdlet
     }
