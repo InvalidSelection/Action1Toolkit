@@ -104,6 +104,16 @@ $null = Publish-A1PackageFile -ProfileName test -OrganizationId all -PackageId p
 $s = @(Log)
 Assert ($s.Count -eq 3 -and $s[1].Headers['Content-Range'] -eq "bytes 0-$(6MB-1)/$(11MB)" -and $s[2].Headers['Content-Range'] -eq "bytes $(6MB)-$(11MB-1)/$(11MB)") 'chunked upload'
 
+Reset
+$null = Get-A1User -ProfileName test
+Assert (@(Log)[0].Uri.Query -eq '') 'no paging values are sent unless asked for'
+Reset
+Queue 200 '{"items":[{"id":"r1"},{"id":"r2"}],"total_items":2}'
+Assert (@(Get-A1Role -ProfileName test).Count -eq 2) 'a list without next_page is unwrapped'
+Reset
+Queue 200 '{"items":[{"id":"t1"},{"id":"t2"}]}'
+Assert (@(Get-A1ActionTemplate -ProfileName test).Count -eq 2) 'a list with only items is unwrapped'
+
 # 4. Extras
 function Page($Json) { Queue 200 ('{"items":' + $Json + ',"next_page":""}') }
 Reset

@@ -8,8 +8,8 @@ Action1 API: GET /roles; GET /roles/{roleId}
     [CmdletBinding(DefaultParameterSetName='List')]
     param(
         [Parameter(Mandatory, ParameterSetName='Item', Position=0, ValueFromPipelineByPropertyName)][string]$RoleId,
-        [Parameter(ParameterSetName='List')][int]$From,
-        [Parameter(ParameterSetName='List')][int]$Limit,
+        [Parameter(ParameterSetName='List')][Nullable[int]]$From,
+        [Parameter(ParameterSetName='List')][Nullable[int]]$Limit,
         [Parameter(ParameterSetName='List')][object]$Sortby,
         [Parameter(ParameterSetName='List')][object]$Filter,
         [Parameter(ParameterSetName='List')][object]$Fields,
@@ -121,8 +121,8 @@ Action1 API: GET /roles/{roleId}/users
     [CmdletBinding()]
     param(
         [Parameter(Mandatory, ValueFromPipelineByPropertyName, Position=0)][Alias('id')][string]$RoleId,
-        [int]$From,
-        [int]$Limit,
+        [Nullable[int]]$From,
+        [Nullable[int]]$Limit,
         [object]$Sortby,
         [object]$Filter,
         [switch]$All,
@@ -178,8 +178,8 @@ Action1 API: GET /permissions
 #>
     [CmdletBinding()]
     param(
-        [int]$From,
-        [int]$Limit,
+        [Nullable[int]]$From,
+        [Nullable[int]]$Limit,
         [object]$Sortby,
         [object]$Filter,
         [switch]$All,
@@ -200,8 +200,8 @@ Action1 API: GET /users; GET /users/{userId}
     [CmdletBinding(DefaultParameterSetName='List')]
     param(
         [Parameter(Mandatory, ParameterSetName='Item', Position=0, ValueFromPipelineByPropertyName)][string]$UserId,
-        [Parameter(ParameterSetName='List')][int]$From,
-        [Parameter(ParameterSetName='List')][int]$Limit,
+        [Parameter(ParameterSetName='List')][Nullable[int]]$From,
+        [Parameter(ParameterSetName='List')][Nullable[int]]$Limit,
         [Parameter(ParameterSetName='List')][object]$Filter,
         [Parameter(ParameterSetName='List')][object]$UserType,
         [Parameter(ParameterSetName='List')][switch]$All,
@@ -313,8 +313,8 @@ Action1 API: GET /users/{userId}/roles
     [CmdletBinding()]
     param(
         [Parameter(Mandatory, ValueFromPipelineByPropertyName, Position=0)][Alias('id')][string]$UserId,
-        [int]$From,
-        [int]$Limit,
+        [Nullable[int]]$From,
+        [Nullable[int]]$Limit,
         [switch]$All,
         [hashtable]$Query,
         [string]$ProfileName
@@ -344,8 +344,8 @@ Organization scope accepts 'all'.
         [Parameter(ParameterSetName='List')][object]$RemediationStatus,
         [Parameter(ParameterSetName='List')][object]$EndpointId,
         [Parameter(ParameterSetName='List')][object]$CVEIDs,
-        [Parameter(ParameterSetName='List')][int]$From,
-        [Parameter(ParameterSetName='List')][int]$Limit,
+        [Parameter(ParameterSetName='List')][Nullable[int]]$From,
+        [Parameter(ParameterSetName='List')][Nullable[int]]$Limit,
         [Parameter(ParameterSetName='List')][object]$Sortby,
         [Parameter(ParameterSetName='List')][object]$Filter,
         [Parameter(ParameterSetName='List')][object]$ResetCache,
@@ -373,8 +373,8 @@ Organization scope accepts 'all'.
         [Parameter(ValueFromPipelineByPropertyName)][string]$OrganizationId,
         [Parameter(Mandatory, ValueFromPipelineByPropertyName, Position=0)][Alias('id')][string]$CveId,
         [object]$ProductNames,
-        [int]$From,
-        [int]$Limit,
+        [Nullable[int]]$From,
+        [Nullable[int]]$Limit,
         [object]$Sortby,
         [object]$Filter,
         [switch]$All,
@@ -416,8 +416,8 @@ Action1 API: GET /vulnerabilities/{orgId}/{cveId}/remediations
         [Parameter(Mandatory, ValueFromPipelineByPropertyName, Position=0)][Alias('id')][string]$CveId,
         [object]$Filter,
         [object]$Sortby,
-        [int]$From,
-        [int]$Limit,
+        [Nullable[int]]$From,
+        [Nullable[int]]$Limit,
         [switch]$All,
         [switch]$AllOrganizations,
         [hashtable]$Query,

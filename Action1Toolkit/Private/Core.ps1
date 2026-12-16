@@ -235,7 +235,9 @@ function Invoke-A1Operation {
             $result = ConvertFrom-A1Response $response
             $pageQuery = $null
             if ($null -eq $result) { break }
-            $isPage = $result -isnot [string] -and $result -isnot [array] -and $result.PSObject.Properties['items'] -and $result.PSObject.Properties['next_page']
+            # Some lists omit next_page, and a few return nothing but 'items'.
+            $isPage = $result -isnot [string] -and $result -isnot [array] -and $result.PSObject.Properties['items'] -and
+                (-not $result.PSObject.Properties['id'] -or $result.PSObject.Properties['next_page'] -or $result.PSObject.Properties['total_items'])
             $output = if ($isPage) { $result.items } else { $result }
             foreach ($item in $output) {
                 if ($AllOrganizations -and $item -is [psobject]) {
@@ -244,7 +246,7 @@ function Invoke-A1Operation {
                 }
                 $item
             }
-            if ($isPage -and $result.next_page) {
+            if ($isPage -and $result.PSObject.Properties['next_page'] -and $result.next_page) {
                 if ($All) { $pageQuery = Get-A1NextQuery $result $sent }
                 else { Write-Warning 'More results are available. Use -All to retrieve every page.' }
             }

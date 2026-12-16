@@ -194,7 +194,7 @@ for name,ops in groups.items():
             if q=='endpoint_id': P='EndpointId'
             if P in [pascal(x) for x in allp]: continue
             qs.append((q,P))
-            t='int' if q in ('from','limit') else 'object'
+            t='Nullable[int]' if q in ('from','limit') else 'object'
             st="[Parameter(Mandatory)]" if req else ''
             if item and r is base: st="[Parameter(%sParameterSetName='List')]"%('Mandatory, ' if req else '')
             if item and r is base and any(q==z.rstrip('!') for z in item['q']): st=''

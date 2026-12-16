@@ -319,8 +319,8 @@ Action1 API: GET /me/report-subscriptions
 #>
     [CmdletBinding()]
     param(
-        [int]$From,
-        [int]$Limit,
+        [Nullable[int]]$From,
+        [Nullable[int]]$Limit,
         [switch]$All,
         [hashtable]$Query,
         [string]$ProfileName
